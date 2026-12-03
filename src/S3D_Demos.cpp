@@ -241,3 +241,43 @@ public:
 
 	}
 };
+
+
+class Demo6 : public Demo
+{
+public:
+
+	S3D_Mesh mesh;
+	S3D_Camera camera;
+
+	void Load(S3D_Renderer* renderer) final
+	{
+		S3D_LoadMeshSphere(&mesh);
+
+		S3D_CameraLookAt(&camera, { 0.0f, 0.0f, 10.0f }, Vector3Zeros, Vector3UnitY);
+		S3D_CameraPerspective(&camera, 90.0f, renderer->width / (float)renderer->height, 0.01f, 1000.0f);
+	}
+
+	void Update(S3D_Renderer* renderer) final
+	{
+		S3D_ClearColor(renderer, WHITE);
+		S3D_ClearDepth(renderer, 1.0f);
+		S3D_CameraUpdate(&camera, 50.0f, 50.0f);
+
+		Matrix view = S3D_CameraViewMatrix(camera);
+		Matrix proj = S3D_CameraProjMatrix(camera);
+
+		{
+			Matrix world = MatrixIdentity();
+			Matrix mvp = world * view * proj;
+
+			S3D_UniformData uniform{};
+			uniform.world = world;
+			uniform.normal = MatrixTranspose(MatrixInvert(Matrix3x3(world))); // <-- explained later
+			uniform.mvp = mvp;
+			//S3D_DrawMeshWireframes(renderer, sphere, mvp, RED);
+			S3D_DrawMesh(renderer, mesh, uniform, nullptr);
+		}
+
+	}
+};
